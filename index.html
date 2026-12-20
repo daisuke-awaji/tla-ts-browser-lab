@@ -2,74 +2,146 @@
 <html lang="ja">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="TLA-ts ラボ" />
+    <meta name="format-detection" content="telephone=no" />
     <title>TLA-ts ブラウザ検証ラボ</title>
     <meta name="description" content="TypeScript をブラウザだけで TLA+ に変換し、全状態をモデル検査して反例を見せるサンプル" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e293b'/%3E%3Cpath d='M8 22 L16 8 L24 22 Z' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171717'/%3E%3Cpath d='M9 22 L16 9 L23 22 Z' fill='none' stroke='%23fafafa' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E" />
   </head>
-  <body>
-    <header class="top">
-      <div class="brand">
-        <h1>TLA-ts ブラウザ検証ラボ</h1>
-        <p>TypeScript → TLA+ → 全状態の探索。サーバーなしで、このブラウザの中だけで動きます。</p>
+  <body data-view="result">
+    <a class="skip-link" href="#view-result">結果へ移動</a>
+    <header class="bar">
+      <div class="bar-row">
+        <div class="brand">
+          <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" /><path d="M9 22 L16 9 L23 22 Z" /></svg>
+          <div class="brand-text">
+            <h1>TLA-ts ブラウザ検証ラボ</h1>
+            <p>TypeScript → TLA+ → 全状態の探索。このブラウザの中だけで動きます。</p>
+          </div>
+        </div>
+        <button id="preset-button" type="button" class="preset-button" aria-haspopup="dialog" aria-controls="preset-sheet">
+          <span class="preset-kicker" id="preset-kicker">題材</span>
+          <span class="preset-title" id="preset-title"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+        </button>
+        <div class="bar-actions">
+          <button id="help-button" type="button" class="icon-button" aria-label="書き方と注意" aria-haspopup="dialog" aria-controls="help-sheet">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.8v.4" /><circle cx="12" cy="17" r=".6" class="fill" /></svg>
+          </button>
+          <button id="share" type="button" class="icon-button" aria-label="共有">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4" /><path d="M8 7.5 12 3.5l4 4" /><path d="M7 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1" /></svg>
+          </button>
+        </div>
       </div>
-      <div id="engine" class="engine" role="status" aria-live="polite">検査エンジン：起動中</div>
+      <div class="bar-row sub">
+        <div class="segmented variant" role="group" aria-label="版">
+          <button type="button" data-variant="bug" aria-pressed="true"><span class="seg-dot bad" aria-hidden="true"></span>バグあり</button>
+          <button type="button" data-variant="fix" aria-pressed="false"><span class="seg-dot ok" aria-hidden="true"></span>修正版</button>
+        </div>
+        <div id="engine" class="engine" role="status" aria-live="polite" data-tone="busy"><span class="engine-label">検査エンジン：</span><span class="engine-text">起動中</span></div>
+      </div>
     </header>
 
     <main class="layout">
-      <section class="pane left" aria-label="プログラム">
-        <div class="preset-bar">
-          <label class="preset-select">題材
-            <select id="preset"></select>
-          </label>
-          <div class="variant" role="group" aria-label="版">
-            <button type="button" data-variant="bug" aria-pressed="true">バグあり</button>
-            <button type="button" data-variant="fix" aria-pressed="false">修正版</button>
+      <article id="lesson" class="lesson">
+        <p id="lesson-summary" class="lesson-summary"></p>
+        <button id="lesson-more" type="button" class="link-button lesson-more" aria-expanded="false">続きを読む</button>
+      </article>
+
+      <section id="view-code" class="pane code-pane" aria-label="プログラム">
+        <div class="code-toolbar">
+          <div class="segmented small" role="group" aria-label="コードの表示">
+            <button type="button" data-code-mode="code" aria-pressed="true">コード</button>
+            <button type="button" data-code-mode="diff" aria-pressed="false">修正の差分</button>
+          </div>
+          <button id="edit" type="button" class="chip-button edit-button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg>編集
+          </button>
+        </div>
+        <div class="code-meta">
+          <span class="file-name" id="file-name"></span>
+          <button id="reset" type="button" class="link-button" title="この題材の元のコードに戻す">元に戻す</button>
+        </div>
+        <div id="code-read" class="code-read" hidden></div>
+        <div id="code-diff" class="code-diff" hidden></div>
+        <div id="editor" class="editor">
+          <div class="editor-head">
+            <button id="edit-done" type="button" class="chip-button">完了</button>
+            <span class="editor-title" id="editor-title">編集中</span>
+            <button id="edit-run" type="button" class="chip-button primary">検査する</button>
+          </div>
+          <div class="editor-body">
+            <pre id="gutter" class="gutter" aria-hidden="true"></pre>
+            <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="TypeScript のコード"></textarea>
+          </div>
+          <div class="keys" role="toolbar" aria-label="記号の入力">
+            <button type="button" data-key="indent" aria-label="字下げ">⇥</button>
+            <button type="button" data-key="outdent" aria-label="字下げを戻す">⇤</button>
+            <button type="button" data-insert="{}" data-caret="1">{ }</button>
+            <button type="button" data-insert="()" data-caret="1">( )</button>
+            <button type="button" data-insert="[]" data-caret="1">[ ]</button>
+            <button type="button" data-insert=";">;</button>
+            <button type="button" data-insert=" = "> = </button>
+            <button type="button" data-insert=" => ">=&gt;</button>
+            <button type="button" data-insert=" === ">===</button>
+            <button type="button" data-insert=" !== ">!==</button>
+            <button type="button" data-insert="!">!</button>
+            <button type="button" data-insert=" &lt; ">&lt;</button>
+            <button type="button" data-insert=" &gt; ">&gt;</button>
+            <button type="button" data-insert=" &amp;&amp; ">&amp;&amp;</button>
+            <button type="button" data-insert=" || ">||</button>
+            <button type="button" data-insert='""' data-caret="1">" "</button>
+            <button type="button" data-insert=".">.</button>
+            <button type="button" data-insert=":">:</button>
+            <button type="button" data-insert=" += 1">+=1</button>
+            <button type="button" data-key="undo" aria-label="取り消す">↶</button>
+            <button type="button" data-key="redo" aria-label="やり直す">↷</button>
           </div>
         </div>
-        <article id="lesson" class="lesson">
-          <h2 id="lesson-title"></h2>
-          <p id="lesson-summary"></p>
-          <p id="lesson-point" class="point"></p>
-        </article>
-        <div class="editor">
-          <pre id="gutter" class="gutter" aria-hidden="true"></pre>
-          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="TypeScript のコード"></textarea>
-        </div>
-        <div class="actions">
-          <button id="run" type="button" class="primary">検査する <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button>
-          <button id="stop" type="button" disabled>中止</button>
-          <button id="reset" type="button">元に戻す</button>
-          <button id="share" type="button">共有 URL をコピー</button>
-          <span id="toast" class="toast" role="status" aria-live="polite"></span>
-        </div>
-        <details class="howto">
-          <summary>書き方（TLA-ts の約束）</summary>
-          <ul>
-            <li><code>let</code> の変数が<strong>状態</strong>になります。</li>
-            <li><code>export</code> した関数が<strong>遷移</strong>です。検査器が任意の順番・任意の回数で呼びます。</li>
-            <li>引数なしで <code>boolean</code> を返す <code>export</code> が<strong>不変条件</strong>です。到達できるすべての状態で <code>true</code> であるべき性質を書きます。</li>
-            <li>引数に <code>boolean</code> や <code>0 | 1</code> のような有限の型を付けると、その値もすべて試します。</li>
-            <li>値が増え続ける変数があると状態が無限になり、検査できません。回数や値に上限を付けてください。</li>
-            <li>不変条件の中で例外が起きると、違反として報告します。export した関数の中で投げた例外は、呼び出し側に返る結果として扱われ、違反にはなりません。</li>
-            <li>エディタでは Tab で字下げします。Esc を押してから Tab でエディタの外に移ります。</li>
-          </ul>
-        </details>
       </section>
 
-      <section class="pane right" aria-label="検査結果">
+      <div class="dock" role="group" aria-label="操作">
+        <button type="button" class="dock-tab" data-view="code" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5" /><path d="M16 7l5 5-5 5" /></svg>
+          <span>コード</span>
+        </button>
+        <button id="run" type="button" class="run-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" class="fill" /></svg>
+          <span>検査する</span><kbd class="wide-only">Ctrl+Enter</kbd>
+        </button>
+        <button id="stop" type="button" class="stop-button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" class="fill" /></svg>
+          <span>中止</span>
+        </button>
+        <button type="button" class="dock-tab" data-view="result" aria-pressed="true">
+          <span class="result-badge" id="result-badge" aria-hidden="true"></span>
+          <span>結果</span>
+        </button>
+      </div>
+
+      <section id="view-result" class="pane result-pane" aria-label="検査結果" tabindex="-1">
         <div id="summary" class="summary idle" role="status" aria-live="polite">
           <p class="summary-title">「検査する」を押すと、結果がここに出ます。</p>
         </div>
+        <div id="stale" class="stale-note" hidden>
+          <span>コードが変わりました。結果は前のコードのものです。</span>
+          <button id="stale-run" type="button" class="chip-button primary">もう一度検査</button>
+        </div>
         <dl id="metrics" class="metrics"></dl>
         <nav class="tabs" role="tablist" aria-label="結果の表示">
-          <button type="button" role="tab" data-tab="trace" aria-selected="true">手順</button>
-          <button type="button" role="tab" data-tab="graph" aria-selected="false">状態グラフ</button>
-          <button type="button" role="tab" data-tab="tla" aria-selected="false">TLA+</button>
+          <button type="button" role="tab" id="tab-button-trace" data-tab="trace" aria-selected="true" aria-controls="tab-trace">手順</button>
+          <button type="button" role="tab" id="tab-button-graph" data-tab="graph" aria-selected="false" aria-controls="tab-graph" tabindex="-1">状態グラフ</button>
+          <button type="button" role="tab" id="tab-button-tla" data-tab="tla" aria-selected="false" aria-controls="tab-tla" tabindex="-1">TLA+</button>
         </nav>
-        <div id="tab-trace" class="tab" role="tabpanel"></div>
-        <div id="tab-graph" class="tab" role="tabpanel" hidden></div>
-        <div id="tab-tla" class="tab" role="tabpanel" hidden></div>
+        <div id="tab-trace" class="tab" role="tabpanel" aria-labelledby="tab-button-trace"></div>
+        <div id="tab-graph" class="tab" role="tabpanel" aria-labelledby="tab-button-graph" hidden></div>
+        <div id="tab-tla" class="tab" role="tabpanel" aria-labelledby="tab-button-tla" hidden></div>
       </section>
     </main>
 
@@ -82,6 +154,48 @@
         ソース：<a href="https://github.com/daisuke-awaji/tla-ts-browser-lab" target="_blank" rel="noopener">daisuke-awaji/tla-ts-browser-lab</a>
       </p>
     </footer>
+
+    <dialog id="preset-sheet" class="sheet" aria-labelledby="preset-sheet-title">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <header class="sheet-head">
+        <h2 id="preset-sheet-title">題材を選ぶ</h2>
+        <button type="button" class="icon-button" data-close aria-label="閉じる">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </header>
+      <p class="sheet-lead">選ぶとすぐに「バグあり」を検査します。</p>
+      <ul id="preset-list" class="preset-list"></ul>
+    </dialog>
+
+    <dialog id="help-sheet" class="sheet" aria-labelledby="help-sheet-title">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <header class="sheet-head">
+        <h2 id="help-sheet-title">書き方（TLA-ts の約束）</h2>
+        <button type="button" class="icon-button" data-close aria-label="閉じる">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </header>
+      <ul class="howto">
+        <li><code>let</code> の変数が<strong>状態</strong>になります。</li>
+        <li><code>export</code> した関数が<strong>遷移</strong>です。検査器が任意の順番・任意の回数で呼びます。</li>
+        <li>引数なしで <code>boolean</code> を返す <code>export</code> が<strong>不変条件</strong>です。到達できるすべての状態で <code>true</code> であるべき性質を書きます。</li>
+        <li>引数に <code>boolean</code> や <code>0 | 1</code> のような有限の型を付けると、その値もすべて試します。</li>
+        <li>値が増え続ける変数があると状態が無限になり、検査できません。回数や値に上限を付けてください。</li>
+        <li>不変条件の中で例外が起きると、違反として報告します。export した関数の中で投げた例外は、呼び出し側に返る結果として扱われ、違反にはなりません。</li>
+      </ul>
+      <h3>操作</h3>
+      <ul class="howto">
+        <li>手順は左右にスワイプするか「前へ」「次へ」で進めます。キーボードでは ← と → です。</li>
+        <li>状態グラフはドラッグで移動、ピンチ（パソコンでは Ctrl+ホイール）で拡大縮小します。</li>
+        <li>編集したコードはこの端末に保存されます。「共有」で URL にして送れます。</li>
+        <li>エディタでは Tab で字下げします。Esc を押してから Tab でエディタの外に移ります。Ctrl+Enter（⌘+Enter）で検査します。</li>
+      </ul>
+      <p class="muted small">
+        「違反なし」は、書いた不変条件が、到達できる有限の状態すべてで成り立ったという意味です。プログラム全体が正しいという意味ではありません。
+      </p>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
