@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.cache/
+public/js-tla-host.json
+*.log
+.e2e/
