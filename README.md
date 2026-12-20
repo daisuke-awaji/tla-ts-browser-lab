@@ -47,7 +47,8 @@ Promise の解決順もすべて試します。
 - 「違反なし」は、**書いた不変条件が、到達できる有限の状態すべてで成り立った**という意味です。プログラム全体が正しいという意味ではありません。
 - TLA-ts は研究プレビューです。TypeScript のすべての機能には対応していません。
 - 初回は検査エンジンと JavaScript 実行環境のスナップショット（合計で 10MB 超）を読み込むため、少し待ちます。
-- 状態が増えすぎると止まらないので、中止ボタンと上限（状態数・時間）があります。
+- 状態が増えすぎると終わらないので、中止ボタンと上限（記憶量・60 秒）があります。値が増え続ける変数があるモデルは、TLA-ts が「状態が終わらない」と判定して止めます。
+- 不変条件の中で起きた例外は違反として報告します。export した関数の中で投げた例外は、違反として扱われません。
 
 ## 仕組み
 
@@ -61,7 +62,8 @@ TLA-ts の公開 API `compile()` は、現時点ではブラウザで TypeScript
 
 ## 開発
 
-Node 26 が必要です（スナップショットの記録が Node 26 を要求するため）。
+Node 22 以上で動きます。スナップショットの記録だけは TLA-ts が Node 26 を要求するので、
+別のバージョンでは `npm run host` が `npx node@26` を使って記録します（CI は Node 26）。
 
 ```shell
 npm ci
@@ -70,8 +72,10 @@ npm run dev           # 開発サーバー
 npm test              # ユニットテスト
 npm run verify        # 全プリセットを Node で検査し、期待結果と照合
 npm run build         # 本番ビルド（dist/）
-npm run e2e           # 本番ビルドをヘッドレス Chromium で検査（要 Chromium）
+npm run e2e           # 本番ビルドをヘッドレス Chromium で検査（要 Chrome / Chromium。CHROME_PATH で指定可）
 ```
+
+公開済みのサイトに E2E をかけるときは `E2E_URL=https://daisuke-awaji.github.io/tla-ts-browser-lab/ npm run e2e` とします。
 
 `main` に push すると、GitHub Actions がテストとビルドを行い、GitHub Pages に公開します。
 

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TLA-ts ブラウザ検証ラボ</title>
+    <meta name="description" content="TypeScript をブラウザだけで TLA+ に変換し、全状態をモデル検査して反例を見せるサンプル" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e293b'/%3E%3Cpath d='M8 22 L16 8 L24 22 Z' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <h1>TLA-ts ブラウザ検証ラボ</h1>
+        <p>TypeScript → TLA+ → 全状態の探索。サーバーなしで、このブラウザの中だけで動きます。</p>
+      </div>
+      <div id="engine" class="engine" role="status" aria-live="polite">検査エンジン：起動中</div>
+    </header>
+
+    <main class="layout">
+      <section class="pane left" aria-label="プログラム">
+        <div class="preset-bar">
+          <label class="preset-select">題材
+            <select id="preset"></select>
+          </label>
+          <div class="variant" role="group" aria-label="版">
+            <button type="button" data-variant="bug" aria-pressed="true">バグあり</button>
+            <button type="button" data-variant="fix" aria-pressed="false">修正版</button>
+          </div>
+        </div>
+        <article id="lesson" class="lesson">
+          <h2 id="lesson-title"></h2>
+          <p id="lesson-summary"></p>
+          <p id="lesson-point" class="point"></p>
+        </article>
+        <div class="editor">
+          <pre id="gutter" class="gutter" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="TypeScript のコード"></textarea>
+        </div>
+        <div class="actions">
+          <button id="run" type="button" class="primary">検査する <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button>
+          <button id="stop" type="button" disabled>中止</button>
+          <button id="reset" type="button">元に戻す</button>
+          <button id="share" type="button">共有 URL をコピー</button>
+          <span id="toast" class="toast" role="status" aria-live="polite"></span>
+        </div>
+        <details class="howto">
+          <summary>書き方（TLA-ts の約束）</summary>
+          <ul>
+            <li><code>let</code> の変数が<strong>状態</strong>になります。</li>
+            <li><code>export</code> した関数が<strong>遷移</strong>です。検査器が任意の順番・任意の回数で呼びます。</li>
+            <li>引数なしで <code>boolean</code> を返す <code>export</code> が<strong>不変条件</strong>です。到達できるすべての状態で <code>true</code> であるべき性質を書きます。</li>
+            <li>引数に <code>boolean</code> や <code>0 | 1</code> のような有限の型を付けると、その値もすべて試します。</li>
+            <li>値が増え続ける変数があると状態が無限になり、検査できません。回数や値に上限を付けてください。</li>
+            <li>不変条件の中で例外が起きると、違反として報告します。export した関数の中で投げた例外は、呼び出し側に返る結果として扱われ、違反にはなりません。</li>
+            <li>エディタでは Tab で字下げします。Esc を押してから Tab でエディタの外に移ります。</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="pane right" aria-label="検査結果">
+        <div id="summary" class="summary idle" role="status" aria-live="polite">
+          <p class="summary-title">「検査する」を押すと、結果がここに出ます。</p>
+        </div>
+        <dl id="metrics" class="metrics"></dl>
+        <nav class="tabs" role="tablist" aria-label="結果の表示">
+          <button type="button" role="tab" data-tab="trace" aria-selected="true">手順</button>
+          <button type="button" role="tab" data-tab="graph" aria-selected="false">状態グラフ</button>
+          <button type="button" role="tab" data-tab="tla" aria-selected="false">TLA+</button>
+        </nav>
+        <div id="tab-trace" class="tab" role="tabpanel"></div>
+        <div id="tab-graph" class="tab" role="tabpanel" hidden></div>
+        <div id="tab-tla" class="tab" role="tabpanel" hidden></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        「違反なし」は、<strong>書いた不変条件が、到達できる有限の状態すべてで成り立った</strong>という意味です。プログラム全体が正しいという意味ではありません。
+      </p>
+      <p>
+        検証エンジン：<a href="https://github.com/aidenybai/tla-ts" target="_blank" rel="noopener">TLA-ts</a>（研究プレビュー、MIT）。
+        ソース：<a href="https://github.com/daisuke-awaji/tla-ts-browser-lab" target="_blank" rel="noopener">daisuke-awaji/tla-ts-browser-lab</a>
+      </p>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

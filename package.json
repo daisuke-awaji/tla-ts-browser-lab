@@ -1,0 +1,32 @@
+{
+  "name": "tla-ts-browser-lab",
+  "private": true,
+  "version": "0.1.0",
+  "description": "TypeScript をブラウザだけで TLA+ に変換してモデル検査するサンプル",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "host": "node scripts/host.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "verify": "node scripts/verify-presets.mjs",
+    "e2e": "node scripts/e2e.mjs"
+  },
+  "dependencies": {
+    "tla": "0.0.22"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2",
+    "typescript-libs": "npm:typescript@6.0.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

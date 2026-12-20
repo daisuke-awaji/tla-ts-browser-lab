@@ -1,0 +1,77 @@
+[
+  {
+    "id": "counter",
+    "title": "カウンタ（入門）",
+    "summary": "TLA-ts の約束を知るための最小の例です。let の変数が状態、export した関数が遷移、boolean を返す export が不変条件になります。",
+    "bug": {
+      "file": "counter.bug.ts",
+      "point": "increment に上限がないので、3 回呼ぶと count が 3 になり、不変条件 staysSmall が破れます。テストを書かなくても、検査器が「3 回呼ぶ」という手順を見つけます。",
+      "expect": { "status": "violated", "invariant": "staysSmall" }
+    },
+    "fix": {
+      "file": "counter.fix.ts",
+      "point": "上限で止めるガードを入れると、到達できる状態は count = 0, 1, 2 の 3 つだけになり、どれも不変条件を満たします。",
+      "expect": { "status": "passed" }
+    }
+  },
+  {
+    "id": "inventory",
+    "title": "在庫の売り越し（競合状態）",
+    "summary": "在庫 1 個に 2 件の注文が同時に来ます。各注文は「残数を読む」と「残数を書く」の 2 段階です。検査器は 2 件の処理の割り込み方をすべて試します。",
+    "bug": {
+      "file": "inventory.bug.ts",
+      "point": "A と B が両方とも「残り 1」を読んだあとで書くと、2 個売れてしまいます。この順番はテストで偶然起こすのが難しい種類のバグです。",
+      "expect": { "status": "violated", "invariant": "noOversell" }
+    },
+    "fix": {
+      "file": "inventory.fix.ts",
+      "point": "書く直前に「読んだ値から変わっていないか」を確かめ、変わっていたら読み直します（compare-and-set）。売り越しも、在庫の帳尻のずれも起きません。",
+      "expect": { "status": "passed" }
+    }
+  },
+  {
+    "id": "order",
+    "title": "注文の状態遷移",
+    "summary": "カート → 支払済み → 発送済み の状態機械に、キャンセルを足します。「発送した注文に返金しない」が守られるかを確かめます。",
+    "bug": {
+      "file": "order.bug.ts",
+      "point": "キャンセルがどの状態からでもできるので、発送後にキャンセルすると返金されます。pay → ship → cancel の 3 手で見つかります。",
+      "expect": { "status": "violated", "invariant": "neverRefundShipped" }
+    },
+    "fix": {
+      "file": "order.fix.ts",
+      "point": "発送後はキャンセルできないようにすると、すべての状態で不変条件が成り立ちます。状態グラフで、遷移の形がどう変わったかも見比べてください。",
+      "expect": { "status": "passed" }
+    }
+  },
+  {
+    "id": "login",
+    "title": "ログインのロック（引数の全探索）",
+    "summary": "パスワードを 3 回間違えるとロックします。login の引数は boolean なので、検査器は毎回 true と false の両方を試します。",
+    "bug": {
+      "file": "login.bug.ts",
+      "point": "ロックの判定がパスワードの確認より後にあるため、ロックされた後でも正しいパスワードならログインできてしまいます。",
+      "expect": { "status": "violated", "invariant": "lockedMeansNoLogin" }
+    },
+    "fix": {
+      "file": "login.fix.ts",
+      "point": "最初にロック中かどうかを確かめると、ロック後のログインはできなくなります。",
+      "expect": { "status": "passed" }
+    }
+  },
+  {
+    "id": "search",
+    "title": "検索結果の順序逆転（Promise）",
+    "summary": "入力のたびに検索リクエストを送り、届いたレスポンスを表示します。レスポンスの届く順番は保証されません。検査器は Promise の解決順をすべて試します。",
+    "bug": {
+      "file": "search.bug.ts",
+      "point": "2 回目の検索の結果が先に届き、その後で 1 回目の古い結果が届くと、画面には古い結果が残ります。",
+      "expect": { "status": "violated", "invariant": "showsLatestWhenIdle" }
+    },
+    "fix": {
+      "file": "search.fix.ts",
+      "point": "届いたレスポンスが最新の検索のものでなければ捨てます。どの順番で届いても、最後は最新の結果を表示します。",
+      "expect": { "status": "passed" }
+    }
+  }
+]
